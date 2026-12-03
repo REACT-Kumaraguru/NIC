@@ -1,0 +1,17 @@
+{
+  "name": "nic-2027-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nilgiris Impact Challenge 2027 website with application form backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --watch --env-file-if-exists=.env --disable-warning=ExperimentalWarning server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.3"
+  }
+}

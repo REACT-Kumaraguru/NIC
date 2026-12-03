@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>NIC 2027 Admin</title>
+  <meta name="theme-color" content="#2c3083">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 510'%3E%3Cpath d='M25 445 220 140 260 150 365 5 500 210 365 315 285 250Z' fill='%238240fd'/%3E%3Cpath d='M10 500 285 290 335 340 245 500Z' fill='%23cf86f5'/%3E%3Cpath d='M285 500 365 360 525 235 690 500Z' fill='%232c3083'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="/">
+        <img src="assets/nic-logo.png" alt="Nilgiris Impact Challenge 2027 — website" width="176" height="48">
+        <span class="brand-tag">Admin</span>
+      </a>
+      <div class="admin-bar" id="admin-bar" hidden>
+        <span class="admin-who" id="who"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="logout">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap admin-main">
+    <p class="admin-msg" id="boot-msg">Loading…</p>
+
+    <!-- Sign in -->
+    <section class="login" id="login-view" hidden>
+      <form class="admin-card login-card" id="login-form" novalidate>
+        <h1>Admin sign-in</h1>
+        <p class="hint" id="login-note">Sign in to see applications, email teams and manage admins.</p>
+        <div class="field">
+          <label for="l-username">Username</label>
+          <input id="l-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32">
+        </div>
+        <div class="field">
+          <label for="l-password">Password</label>
+          <input id="l-password" name="password" type="password" autocomplete="current-password" maxlength="200">
+        </div>
+        <p class="form-status error" id="login-msg" role="alert"></p>
+        <button type="submit" class="btn btn-primary">Sign in</button>
+      </form>
+    </section>
+
+    <!-- Portal -->
+    <div id="portal" hidden>
+      <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" role="tab" id="tab-applications" aria-controls="panel-applications" aria-selected="true">Applications</button>
+        <button type="button" role="tab" id="tab-email" aria-controls="panel-email" aria-selected="false" tabindex="-1">Email <span class="badge" id="sel-badge" hidden></span></button>
+        <button type="button" role="tab" id="tab-admins" aria-controls="panel-admins" aria-selected="false" tabindex="-1">Users</button>
+        <button type="button" role="tab" id="tab-account" aria-controls="panel-account" aria-selected="false" tabindex="-1">My account</button>
+      </div>
+
+      <!-- Applications -->
+      <section class="panel" id="panel-applications" role="tabpanel" aria-labelledby="tab-applications">
+        <div class="panel-head">
+          <h1>Applications</h1>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-line btn-sm" id="refresh">Refresh</button>
+            <a class="btn btn-primary btn-sm" id="download" href="/api/admin/export.xlsx" download>Download Excel</a>
+          </div>
+        </div>
+        <div class="admin-stats" id="stats"></div>
+        <div class="admin-tools">
+          <label class="sr" for="q">Search applications</label>
+          <input id="q" type="search" placeholder="Search team, institution, city, name, email or reference" autocomplete="off">
+          <label class="sr" for="filter-category">Category</label>
+          <select id="filter-category"><option value="">All categories</option></select>
+          <label class="sr" for="filter-track">Track</label>
+          <select id="filter-track">
+            <option value="">Both tracks</option>
+            <option value="student">Student &amp; research</option>
+            <option value="startup">Startup</option>
+          </select>
+        </div>
+        <div class="selection-bar" id="selection-bar" hidden>
+          <span id="sel-count"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="email-selected">Email selected teams</button>
+          <button type="button" class="link-btn" id="clear-selection">Clear selection</button>
+        </div>
+        <p class="admin-msg" id="msg" role="status" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th class="check-col"><input type="checkbox" id="select-all" aria-label="Select all shown applications"></th>
+                <th>Reference</th><th>Submitted</th><th>Team</th><th>Track</th><th>Challenge</th><th>Lead</th><th>Size</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Email -->
+      <section class="panel" id="panel-email" role="tabpanel" aria-labelledby="tab-email" hidden>
+        <div class="panel-head"><h1>Email teams</h1></div>
+        <div class="form-notice" id="mail-off" hidden>
+          Email is not set up yet, so nothing can be sent. Add your mail server (SMTP) details to the <code>.env</code> file and restart the server.
+        </div>
+        <form class="admin-card" id="compose" novalidate>
+          <div class="field">
+            <span class="label">Recipients</span>
+            <div id="recipients"></div>
+          </div>
+          <div class="field">
+            <label for="c-audience">Send to</label>
+            <select id="c-audience">
+              <option value="lead">Team lead only</option>
+              <option value="team">Team lead, with team members in CC</option>
+              <option value="team_mentor">Team lead, with team members and mentor in CC</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-subject">Subject</label>
+            <input id="c-subject" maxlength="200" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="c-body">Message</label>
+            <textarea id="c-body" rows="12" aria-describedby="c-help"></textarea>
+            <p class="hint" id="c-help">Each team gets its own email. These are replaced with each team’s details:
+              <code>{lead_name}</code> <code>{team_name}</code> <code>{ref}</code> <code>{challenge}</code> <code>{category}</code> <code>{track}</code> <code>{institution}</code> <code>{city}</code></p>
+          </div>
+          <p class="form-status" id="compose-msg" role="status" aria-live="polite"></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="send">Send</button>
+            <button type="button" class="btn btn-line" id="send-test">Send a test to me</button>
+          </div>
+        </form>
+
+        <h2 class="admin-h2">Sent emails</h2>
+        <p class="admin-msg" id="campaign-msg" role="status"></p>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Sent</th><th>Subject</th><th>By</th><th>Recipients</th><th>Progress</th></tr></thead>
+            <tbody id="campaign-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Admins -->
+      <section class="panel" id="panel-admins" role="tabpanel" aria-labelledby="tab-admins" hidden>
+        <div class="panel-head"><h1>Users</h1></div>
+        <p class="hint">Everyone can view applications, email teams and download the Excel file. <strong>Administrators</strong> can add, remove and reset anyone. <strong>Admins</strong> can add, remove and reset Users. <strong>Users</strong> cannot manage accounts.</p>
+
+        <div class="password-box" id="new-password" role="status" hidden>
+          <p id="np-intro"></p>
+          <div class="password-line">
+            <label class="sr" for="np-text">Sign-in details</label>
+            <input id="np-text" readonly>
+            <button type="button" class="btn btn-line btn-sm" id="np-copy">Copy</button>
+          </div>
+          <p class="hint">This password is shown only once. Ask them to change it under My account after signing in.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Last sign-in</th><th><span class="sr">Actions</span></th></tr></thead>
+            <tbody id="admin-rows"></tbody>
+          </table>
+        </div>
+        <p class="admin-msg" id="admins-msg" role="status" aria-live="polite"></p>
+
+        <form class="admin-card" id="add-admin" novalidate hidden>
+          <h2 id="add-title">Add a user</h2>
+          <div class="field-grid">
+            <div class="field">
+              <label for="a-username">Username</label>
+              <input id="a-username" data-field="username" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="ae-username">
+              <p class="error" id="ae-username" data-error-for="username"></p>
+            </div>
+            <div class="field">
+              <label for="a-name">Full name</label>
+              <input id="a-name" data-field="name" maxlength="80" autocomplete="off" aria-describedby="ae-name">
+              <p class="error" id="ae-name" data-error-for="name"></p>
+            </div>
+            <div class="field">
+              <label for="a-email">Email</label>
+              <input id="a-email" data-field="email" type="email" maxlength="254" autocomplete="off" aria-describedby="ae-email">
+              <p class="error" id="ae-email" data-error-for="email"></p>
+            </div>
+            <div class="field">
+              <label for="a-role">Role</label>
+              <select id="a-role" data-field="role"></select>
+              <p class="error" data-error-for="role"></p>
+            </div>
+          </div>
+          <p class="form-status" id="add-msg" role="status"></p>
+          <button type="submit" class="btn btn-primary">Add account</button>
+        </form>
+      </section>
+
+      <!-- My account -->
+      <section class="panel" id="panel-account" role="tabpanel" aria-labelledby="tab-account" hidden>
+        <div class="panel-head"><h1>My account</h1></div>
+        <form class="admin-card" id="profile-form" novalidate>
+          <h2>Your details</h2>
+          <p class="hint" id="my-details"></p>
+          <div class="field-grid">
+            <div class="field">
+              <label for="m-name">Full name</label>
+              <input id="m-name" data-field="name" maxlength="80" autocomplete="name" aria-describedby="me-name">
+              <p class="error" id="me-name" data-error-for="name"></p>
+            </div>
+            <div class="field">
+              <label for="m-email">Email</label>
+              <input id="m-email" data-field="email" type="email" maxlength="254" autocomplete="email" aria-describedby="m-email-hint me-email">
+              <p class="hint" id="m-email-hint">Test emails are sent here.</p>
+              <p class="error" id="me-email" data-error-for="email"></p>
+            </div>
+          </div>
+          <p class="form-status" id="profile-msg" role="status"></p>
+          <button type="submit" class="btn btn-primary">Save details</button>
+        </form>
+        <form class="admin-card" id="password-form" novalidate>
+          <h2>Change password</h2>
+          <div class="field">
+            <label for="p-current">Current password</label>
+            <input id="p-current" data-field="current" type="password" autocomplete="current-password" maxlength="200" aria-describedby="pe-current">
+            <p class="error" id="pe-current" data-error-for="current"></p>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="p-next">New password</label>
+              <input id="p-next" data-field="next" type="password" autocomplete="new-password" maxlength="200" aria-describedby="p-hint pe-next">
+              <p class="hint" id="p-hint">At least 10 characters.</p>
+              <p class="error" id="pe-next" data-error-for="next"></p>
+            </div>
+            <div class="field">
+              <label for="p-confirm">Repeat new password</label>
+              <input id="p-confirm" data-field="confirm" type="password" autocomplete="new-password" maxlength="200" aria-describedby="pe-confirm">
+              <p class="error" id="pe-confirm" data-error-for="confirm"></p>
+            </div>
+          </div>
+          <p class="form-status" id="password-msg" role="status"></p>
+          <button type="submit" class="btn btn-primary">Change password</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
