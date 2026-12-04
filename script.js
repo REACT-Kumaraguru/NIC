@@ -1,6 +1,6 @@
 (function () {
   // Application window, in IST
-  var OPENS = new Date('2026-12-08T00:00:00+05:30');
+  var OPENS = new Date('2026-12-04T00:00:00+05:30');
   var CLOSES = new Date('2026-12-31T23:59:59+05:30');
   var NOTIFIED = new Date('2027-01-05T00:00:00+05:30');
 

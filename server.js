@@ -11,7 +11,7 @@ const { openDatabase, transaction } = require('./lib/db');
 const { createAuth } = require('./lib/auth');
 const { createMailer, fillPlaceholders } = require('./lib/mailer');
 const { buildXlsx } = require('./lib/xlsx');
-const { CATEGORIES, LABELS, challengesFor, validate, matches, text, isEmail } = require('./lib/applications');
+const { CATEGORIES, LABELS, DECK_TYPES, challengesFor, validate, matches, text, isEmail } = require('./lib/applications');
 
 const env = process.env;
 const ROOT = __dirname;
@@ -20,9 +20,12 @@ const HOST = env.HOST || '0.0.0.0';
 // Set TRUST_PROXY=1 behind a reverse proxy (e.g. on Hostinger) so rate limits and secure cookies see the real visitor
 const TRUST_PROXY = env.TRUST_PROXY === '1';
 const DB_PATH = path.resolve(ROOT, env.DB_PATH || 'data/nic2027.db');
+// Uploaded pitch decks, one file per application named after its reference
+const UPLOAD_DIR = path.resolve(ROOT, env.UPLOAD_DIR || path.join(path.dirname(DB_PATH), 'uploads'));
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 // Application window, in IST
-const OPENS = new Date(env.APPLY_OPENS || '2026-12-08T00:00:00+05:30');
+const OPENS = new Date(env.APPLY_OPENS || '2026-12-04T00:00:00+05:30');
 const CLOSES = new Date(env.APPLY_CLOSES || '2026-12-31T23:59:59+05:30');
 if (isNaN(OPENS) || isNaN(CLOSES)) throw new Error('APPLY_OPENS or APPLY_CLOSES is not a valid date');
 
@@ -30,6 +33,8 @@ if (isNaN(OPENS) || isNaN(CLOSES)) throw new Error('APPLY_OPENS or APPLY_CLOSES 
 const FILES = {
   '/': 'index.html',
   '/index.html': 'index.html',
+  '/apply': 'apply.html',
+  '/apply.html': 'apply.html',
   '/styles.css': 'styles.css',
   '/script.js': 'script.js',
   '/form.js': 'form.js',
@@ -56,6 +61,7 @@ const q = {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`),
   insertParticipant: db.prepare('INSERT INTO participants (email, application_id) VALUES (?, ?)'),
   applications: db.prepare('SELECT ref, created_at, data FROM applications ORDER BY id DESC'),
+  applicationByRef: db.prepare('SELECT data FROM applications WHERE ref = ?'),
   insertCampaign: db.prepare('INSERT INTO email_campaigns (created_at, admin_username, subject, body, audience) VALUES (?, ?, ?, ?, ?)'),
   insertMessage: db.prepare(`INSERT INTO email_messages (campaign_id, ref, team_name, to_addr, cc_addrs, subject, body)
     VALUES (?, ?, ?, ?, ?, ?, ?)`),
@@ -202,7 +208,8 @@ async function submitApplication(req, res) {
   if (tooMany(hits.submit, ip, 5, 10 * 60 * 1000)) {
     return sendJson(res, 429, { error: 'Too many applications from this network. Please wait a few minutes and try again.' });
   }
-  const body = await readJson(req, 64 * 1024);
+  // Room for a 10 MB pitch deck sent as base64 plus the rest of the form
+  const body = await readJson(req, 15 * 1024 * 1024);
   const ref = 'NIC27-' + crypto.randomBytes(4).toString('hex').toUpperCase();
   // Honeypot field: bots fill it, people never see it. Pretend it worked.
   if (body.website) {
@@ -210,7 +217,7 @@ async function submitApplication(req, res) {
     return sendJson(res, 201, { ref });
   }
 
-  const { errors, data } = validate(body);
+  const { errors, data, deck } = validate(body);
   if (Object.keys(errors).length) return sendJson(res, 422, { error: 'Please fix the highlighted fields.', errors });
 
   const emails = [data.lead_email].concat(data.members.map(m => m.email));
@@ -221,12 +228,20 @@ async function submitApplication(req, res) {
   if (Object.keys(taken).length) return sendJson(res, 409, { error: 'Someone on this team has already applied with another team.', errors: taken });
 
   record(hits.submit, ip);
-  transaction(db, () => {
-    const r = q.insertApplication.run(ref, new Date().toISOString(), data.track, data.team_name, data.institution,
-      data.city, data.team_size, data.lead_name, data.lead_email, data.lead_phone, data.category, data.challenge,
-      JSON.stringify(data));
-    for (const em of emails) q.insertParticipant.run(em, r.lastInsertRowid);
-  });
+  data.deck.file = `${ref}.${data.deck.ext}`;
+  const deckPath = path.join(UPLOAD_DIR, data.deck.file);
+  fs.writeFileSync(deckPath, deck);
+  try {
+    transaction(db, () => {
+      const r = q.insertApplication.run(ref, new Date().toISOString(), data.track, data.team_name, data.institution,
+        data.city, data.team_size, data.lead_name, data.lead_email, data.lead_phone, data.category, data.challenge,
+        JSON.stringify(data));
+      for (const em of emails) q.insertParticipant.run(em, r.lastInsertRowid);
+    });
+  } catch (err) {
+    fs.rmSync(deckPath, { force: true });
+    throw err;
+  }
   console.log(`[${new Date().toISOString()}] New application ${ref}: ${data.team_name} (${data.track})`);
   return sendJson(res, 201, { ref });
 }
@@ -261,17 +276,18 @@ function exportXlsx(res, params) {
   const apps = allApplications().filter(a => matches(a, filters));
   const columns = [
     { header: 'Reference', width: 16 }, { header: 'Submitted (IST)', width: 20 }, { header: 'Track', width: 18 },
-    { header: 'Team name', width: 24 }, { header: 'Institution or company', width: 30 }, { header: 'City', width: 14 },
+    { header: 'Team Name', width: 24 }, { header: 'Institution or organisation', width: 30 }, { header: 'City', width: 14 },
     { header: 'Team size', width: 10 }, { header: 'Lead name', width: 22 }, { header: 'Lead email', width: 28 },
     { header: 'Lead mobile', width: 16 }
   ];
-  for (let i = 2; i <= 5; i++) columns.push({ header: `Member ${i} name`, width: 22 }, { header: `Member ${i} email`, width: 28 });
+  for (let i = 2; i <= 5; i++) columns.push({ header: `Member ${i} name`, width: 22 }, { header: `Member ${i} email`, width: 28 }, { header: `Member ${i} academic details`, width: 36 });
   columns.push(
     { header: 'Mentor name', width: 22 }, { header: 'Mentor email', width: 28 },
-    { header: 'Startup: year registered', width: 12 }, { header: 'Startup: DPIIT no.', width: 18 }, { header: 'Startup: product stage', width: 20 },
+    { header: 'Track 1: lead is a', width: 18 }, { header: 'Track 1: department / course', width: 28 }, { header: 'Track 1: year of study', width: 14 },
+    { header: 'Designation', width: 22 }, { header: 'Track 2: area of specialization', width: 28 }, { header: 'Can travel to Nilgiris', width: 12 },
     { header: 'Category', width: 28 }, { header: 'Challenge', width: 36 },
     { header: 'The problem', width: 60 }, { header: 'Proposed solution', width: 60 }, { header: 'Limits and risks', width: 60 },
-    { header: 'Current stage', width: 18 }, { header: 'Link', width: 30 }, { header: 'Can attend 24–26 Feb', width: 12 }
+    { header: 'Current stage', width: 18 }, { header: 'Pitch deck', width: 30 }, { header: 'Video link', width: 30 }, { header: 'Can attend 24–26 Feb', width: 12 }
   );
   const rows = apps.map(a => {
     const row = [
@@ -279,13 +295,14 @@ function exportXlsx(res, params) {
       new Date(a.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }),
       LABELS.track[a.track], a.team_name, a.institution, a.city, a.team_size, a.lead_name, a.lead_email, a.lead_phone
     ];
-    for (let i = 0; i < 4; i++) row.push(a.members[i] ? a.members[i].name : '', a.members[i] ? a.members[i].email : '');
+    for (let i = 0; i < 4; i++) row.push(a.members[i] ? a.members[i].name : '', a.members[i] ? a.members[i].email : '', memberAcademic(a.members[i]));
     row.push(
       a.mentor_name, a.mentor_email,
-      a.track === 'startup' ? a.startup_year : '', a.dpiit || '', LABELS.product_stage[a.product_stage] || '',
+      LABELS.academic_role[a.academic_role] || '', a.department || '', a.study_year || '',
+      a.faculty_designation || a.designation || '', a.specialization || '', a.can_travel === undefined ? '' : a.can_travel ? 'Yes' : 'No',
       LABELS.category[a.category], LABELS.challenge[a.challenge],
       a.problem, a.solution, a.risks,
-      LABELS.stage[a.stage], a.link, a.available === 'yes' ? 'Yes' : 'No'
+      LABELS.stage[a.stage] || '', a.deck ? a.deck.name : (a.link || ''), a.video || '', a.available === 'yes' ? 'Yes' : 'No'
     );
     return row;
   });
@@ -298,6 +315,31 @@ function exportXlsx(res, params) {
     'Cache-Control': 'no-store'
   });
   res.end(file);
+}
+
+// Track 1 member's academic details as one spreadsheet cell
+const YEARS = { 1: '1st year', 2: '2nd year', 3: '3rd year', 4: '4th year', 5: '5th year or later' };
+function memberAcademic(m) {
+  if (!m || !m.role) return '';
+  return [LABELS.academic_role[m.role], m.department, m.role === 'faculty' ? m.designation : YEARS[m.study_year]].join(', ');
+}
+
+// Admin: download a team's pitch deck
+function sendDeck(res, ref) {
+  const row = q.applicationByRef.get(ref);
+  const deck = row && JSON.parse(row.data).deck;
+  if (!deck || !Object.hasOwn(DECK_TYPES, deck.ext)) return sendJson(res, 404, { error: 'No pitch deck for this application.' });
+  const team = JSON.parse(row.data).team_name.replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-').slice(0, 60);
+  fs.readFile(path.join(UPLOAD_DIR, `${ref}.${deck.ext}`), (err, buf) => {
+    if (err) return sendJson(res, 404, { error: 'The pitch deck file is missing on the server.' });
+    res.writeHead(200, {
+      'Content-Type': DECK_TYPES[deck.ext].mime,
+      'Content-Disposition': `attachment; filename="${ref}${team ? '-' + team : ''}.${deck.ext}"`,
+      'Content-Length': buf.length,
+      'Cache-Control': 'no-store'
+    });
+    res.end(buf);
+  });
 }
 
 // Admin: email
@@ -419,6 +461,7 @@ async function adminApi(req, res, p, params) {
   if (p === '/api/admin/me' && method === 'GET') return sendJson(res, 200, profile(me));
   if (p === '/api/admin/applications' && method === 'GET') return sendJson(res, 200, { applications: allApplications() });
   if (p === '/api/admin/export.xlsx' && method === 'GET') return exportXlsx(res, params);
+  if ((m = /^\/api\/admin\/applications\/(NIC27-[0-9A-F]{8})\/deck$/.exec(p)) && method === 'GET') return sendDeck(res, m[1]);
 
   if (p === '/api/admin/profile' && method === 'POST') {
     const body = await readJson(req, 4096);
@@ -529,6 +572,7 @@ server.listen(PORT, HOST, () => {
   console.log(`  Admin:    /admin (${auth.list().length} account(s))`);
   console.log(`  Email:    ${mailer.enabled ? 'sending as ' + mailer.from : 'not set up (add SMTP settings to .env)'}`);
   console.log(`  Database: ${DB_PATH}`);
+  console.log(`  Uploads:  ${UPLOAD_DIR}`);
   const state = windowState();
   console.log(`  Applications: ${state.open ? 'open' : state.message}`);
   mailer.kick(); // resume any emails queued before a restart

@@ -228,6 +228,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .limit { display: inline-block; font-family: var(--sans); font-size: .72rem; font-weight: 700; color: var(--validated); background: var(--validated-bg); padding: 2px 8px; border-radius: 999px; vertical-align: middle; margin-left: 4px; letter-spacing: .02em; }
 
 /* Application form */
+.apply-page main { min-height: calc(100vh - 72px); background: var(--mist); }
+.apply-page .section { padding: 48px 0 72px; }
+.apply-page .apply-card { margin: 0 auto; max-width: 880px; }
 .apply-card {
   position: relative; margin-top: 32px; background: #fff; border: 1px solid var(--line);
   border-radius: calc(var(--radius) + 4px); padding: 36px 40px 40px; box-shadow: var(--shadow);
@@ -238,9 +241,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .form-notice { margin: 20px 0 0; padding: 14px 18px; border-radius: 10px; background: var(--validated-bg); color: var(--validated); font-weight: 600; }
 .apply-form fieldset { border: 0; margin: 0; padding: 28px 0 8px; border-bottom: 1px solid var(--line); min-width: 0; }
 .apply-form legend { float: left; width: 100%; padding: 0; margin-bottom: 14px; font-family: var(--display); font-weight: 650; font-size: 1.3rem; color: var(--navy); }
-.apply-form legend + * { clear: both; }
+.apply-form legend ~ * { clear: both; } /* every sibling, since the first one can be hidden (e.g. stage on Track 2) */
 .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 20px; }
-.startup-fields { grid-template-columns: repeat(3, 1fr); padding: 18px 18px 0; margin-top: 4px; border-radius: 12px; background: var(--mist); }
+.track-details { margin-top: 4px; padding: 18px 18px 2px; border-radius: 12px; background: var(--mist); }
+.track-details-title { margin: 0 0 14px; font-family: var(--display); font-weight: 700; font-size: 1.05rem; color: var(--navy); }
+.track-details .choice { background: #fff; }
+.travel-check { display: flex; align-items: flex-start; gap: 12px; padding-top: 24px; cursor: pointer; color: var(--ink-2); }
+.travel-check strong { color: var(--ink); margin-right: 4px; }
+.travel-check input { width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--navy); flex: none; }
 .field { display: flex; flex-direction: column; min-width: 0; }
 .field.full { grid-column: 1 / -1; }
 .field label, .field .label { font-weight: 700; font-size: .97rem; margin-bottom: 6px; }
@@ -275,11 +283,66 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .choice:has(input:focus-visible) { outline: 3px solid var(--violet-2); outline-offset: 2px; }
 .choice:has([aria-invalid="true"]) { border-color: var(--clay); }
 .choice input, .consent input { width: 18px; height: 18px; margin: 0; accent-color: var(--navy); flex: none; }
+
+/* Track picker cards */
+.track-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.track-card {
+  position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 20px 18px; cursor: pointer;
+  border: 1.5px solid var(--line); border-radius: var(--radius); background: #fff;
+  transition: border-color .15s, box-shadow .15s, transform .15s, background .15s;
+}
+.track-card:hover { border-color: var(--violet-2); box-shadow: var(--shadow); transform: translateY(-1px); }
+.track-card input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.track-icon {
+  flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px;
+  background: var(--mist); color: var(--violet); transition: background .15s, color .15s;
+}
+.track-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.track-text { display: flex; flex-direction: column; gap: 2px; padding-right: 26px; }
+.track-num { font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--violet); }
+.track-title { font-family: var(--display); font-size: 1.1rem; font-weight: 700; line-height: 1.3; color: var(--navy); }
+.track-desc { margin-top: 4px; font-size: .92rem; font-weight: 400; line-height: 1.45; color: var(--ink-2); }
+.track-check {
+  position: absolute; top: 16px; right: 16px; width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid var(--line); background: #fff; transition: background-color .15s, border-color .15s;
+}
+.track-card:has(input:checked) { border-color: var(--violet); background: linear-gradient(180deg, var(--mist), #fff 70%); box-shadow: 0 0 0 3px rgba(112, 56, 224, .14); }
+.track-card:has(input:checked) .track-icon { background: var(--navy); color: #fff; }
+.track-card:has(input:checked) .track-check {
+  border-color: var(--violet);
+  background: var(--violet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
+.track-card:has(input:focus-visible) { outline: 3px solid var(--violet-2); outline-offset: 2px; }
+.track-card:has([aria-invalid="true"]) { border-color: var(--clay); }
+
+/* Pitch deck upload */
+.file-drop {
+  position: relative; display: flex; align-items: center; gap: 14px; padding: 18px 20px;
+  border: 1.5px dashed var(--line); border-radius: var(--radius); background: #fff;
+  transition: border-color .15s, background .15s;
+}
+.file-drop:hover, .file-drop.drag { border-color: var(--violet-2); background: var(--mist); }
+.file-drop.has-file { border-style: solid; border-color: var(--violet); background: var(--mist); }
+.apply-form .file-drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.file-drop-icon {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  background: var(--mist); color: var(--violet);
+}
+.file-drop.has-file .file-drop-icon { background: var(--navy); color: #fff; }
+.file-drop-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.file-drop-text { display: flex; flex-direction: column; min-width: 0; }
+.file-drop-name { font-weight: 700; color: var(--navy); overflow-wrap: anywhere; }
+.file-drop-meta { font-size: .92rem; color: var(--ink-2); }
+.file-drop:has(input:focus-visible) { outline: 3px solid var(--violet-2); outline-offset: 2px; }
+.file-drop:has([aria-invalid="true"]) { border-color: var(--clay); }
 .members { display: grid; gap: 12px; }
 .member {
   display: grid; grid-template-columns: 1fr 1fr auto; gap: 0 16px; align-items: start;
   padding: 14px 16px 2px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper);
 }
+.member-academic { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; padding-top: 12px; margin-top: 2px; border-top: 1px dashed var(--line); }
+.members:not(.academic) .member-academic { display: none; }
+.member select { background: #fff; }
 .member-title { grid-column: 1 / -1; margin: 0 0 8px; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--violet); }
 .member input:not([type="radio"]):not([type="checkbox"]) { background: #fff; }
 .member-remove { margin-top: 30px; padding: 10px 4px; font: inherit; font-size: .92rem; font-weight: 600; color: var(--clay); background: none; border: 0; cursor: pointer; }
@@ -290,6 +353,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .consent { display: flex; align-items: flex-start; gap: 12px; padding-top: 24px; font-weight: 600; cursor: pointer; }
 .consent input { margin-top: 4px; }
 .consent + .error { margin-left: 30px; }
+.travel-check + .consent { padding-top: 14px; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 8px; }
 .form-actions .btn { font-size: 1.05rem; padding: .85em 1.8em; }
@@ -436,6 +500,8 @@ button.btn:disabled { background: var(--line); color: var(--ink-2); border-color
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .btn, .card { transition: none; }
+  .track-card { transition: none; }
+  .track-card:hover { transform: none; }
 }
 
 /* Responsive */
@@ -470,8 +536,8 @@ button.btn:disabled { background: var(--line); color: var(--ink-2); border-color
   .tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 0 16px 6px; scrollbar-width: none; }
   .tabs button { white-space: nowrap; }
   .apply-card { padding: 24px 18px 28px; }
-  .field-grid, .startup-fields { grid-template-columns: 1fr; }
-  .member { grid-template-columns: 1fr; }
+  .field-grid, .track-cards { grid-template-columns: 1fr; }
+  .member, .member-academic { grid-template-columns: 1fr; }
   .member-remove { margin-top: 0; justify-self: start; padding-top: 0; }
   .form-actions .btn { width: 100%; }
   .admin-card { padding: 22px 18px; }

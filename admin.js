@@ -2,9 +2,11 @@
   // Admin portal. Data is always rendered with textContent, never as HTML.
   var $ = function (id) { return document.getElementById(id); };
 
-  var TRACKS = { student: 'Student & research', startup: 'Startup' };
+  var TRACKS = { student: 'Track 1 – Student & research track', startup: 'Track 2 – Industry' };
   var STAGES = { idea: 'Idea', prototype: 'Prototype', piloted: 'Piloted with users' };
   var PRODUCT = { idea: 'Idea', mvp: 'Prototype or MVP', users: 'In use with customers', revenue: 'Earning revenue' };
+  var ACADEMIC = { ug: 'UG student', pg: 'PG student', phd: 'PhD scholar', faculty: 'Professor / faculty' };
+  var YEARS = { 1: '1st year', 2: '2nd year', 3: '3rd year', 4: '4th year', 5: '5th year or later' };
   var AUDIENCES = { lead: 'Lead only', team: 'Lead + team', team_mentor: 'Lead + team + mentor' };
   // Matches lib/auth.js: who can add, remove and reset whom
   var ROLE_LABEL = { owner: 'Administrator', admin: 'Admin', user: 'User' };
@@ -256,6 +258,10 @@
     });
   }
 
+  function fileSize(bytes) {
+    return bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + ' KB' : (bytes / 1024 / 1024).toFixed(1) + ' MB';
+  }
+
   function link(href, text, external) {
     var a = el('a', null, text);
     a.href = href;
@@ -283,13 +289,23 @@
     var wrap = el('div');
     var grid = el('div', 'detail-grid');
     var team = [['Track', TRACKS[a.track]], ['Institution', a.institution], ['City', a.city], ['Team size', String(a.team_size)]];
-    if (a.track === 'startup') {
+    if (a.track === 'student' && a.academic_role) {
+      team.push(['Lead is a', ACADEMIC[a.academic_role]], ['Department', a.department]);
+      if (a.academic_role === 'faculty') team.push(['Designation', a.faculty_designation]);
+      else team.push(['Year of study', YEARS[a.study_year]]);
+    }
+    if (a.track === 'startup' && a.designation) team.push(['Designation', a.designation], ['Specialization', a.specialization]);
+    if (a.track === 'startup' && a.startup_year) {
       team.push(['Registered', String(a.startup_year)], ['DPIIT no.', a.dpiit || '—'], ['Product', PRODUCT[a.product_stage]]);
     }
+    if (a.can_travel !== undefined) team.push(['Can travel to Nilgiris', a.can_travel ? 'Yes' : 'No']);
     grid.appendChild(list('Team', team));
 
     var people = [['Lead', a.lead_name], ['Email', link('mailto:' + a.lead_email, a.lead_email)], ['Mobile', link('tel:' + a.lead_phone, a.lead_phone)]];
-    a.members.forEach(function (m, i) { people.push(['Member ' + (i + 2), m.name + ' · ' + m.email]); });
+    a.members.forEach(function (m, i) {
+      var academic = m.role ? ' · ' + [ACADEMIC[m.role], m.department, m.role === 'faculty' ? m.designation : YEARS[m.study_year]].join(', ') : '';
+      people.push(['Member ' + (i + 2), m.name + ' · ' + m.email + academic]);
+    });
     if (a.mentor_name) people.push(['Mentor', a.mentor_name + ' · ' + a.mentor_email]);
     grid.appendChild(list('People', people));
 
@@ -297,7 +313,8 @@
       ['Category', categories[a.category] || a.category],
       ['Challenge', challenges[a.challenge] || a.challenge],
       ['Stage', STAGES[a.stage]],
-      ['Link', a.link ? link(a.link, a.link, true) : null],
+      ['Pitch deck', a.deck ? link('/api/admin/applications/' + encodeURIComponent(a.ref) + '/deck', a.deck.name + ' (' + fileSize(a.deck.size) + ')') : a.link ? link(a.link, a.link, true) : null],
+      ['Video', a.video ? link(a.video, a.video, true) : null],
       ['Can attend', a.available === 'yes' ? 'Yes, 24–26 Feb' : 'No'],
       ['Submitted', when(a.created_at, true) + ' IST']
     ]));

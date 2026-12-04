@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apply | Nilgiris Impact Challenge 2027</title>
+  <meta name="description" content="Apply for the Nilgiris Impact Challenge 2027. Applications close 31 December 2026, 11:59 pm IST.">
+  <meta property="og:title" content="Nilgiris Impact Challenge 2027">
+  <meta property="og:description" content="Real problems from grassroots organisations in the Nilgiris. Three days to build solutions with the people who live them.">
+  <meta name="theme-color" content="#2c3083">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 510'%3E%3Cpath d='M25 445 220 140 260 150 365 5 500 210 365 315 285 250Z' fill='%238240fd'/%3E%3Cpath d='M10 500 285 290 335 340 245 500Z' fill='%23cf86f5'/%3E%3Cpath d='M285 500 365 360 525 235 690 500Z' fill='%232c3083'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="apply-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="/">
+        <img src="assets/nic-logo.png" alt="Nilgiris Impact Challenge 2027 — home" width="176" height="48">
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section section-tint">
+      <div class="wrap">
+        <div class="apply-card" id="apply-now">
+          <form class="apply-form" id="apply-form" novalidate>
+            <div class="form-head">
+              <h3>Application form</h3>
+              <p>Applications close 31 December 2026, 11:59 pm IST.</p>
+            </div>
+            <p class="form-notice" id="form-notice" role="status" hidden></p>
+
+            <fieldset>
+              <legend>Your team</legend>
+              <div class="field-grid">
+                <div class="field full" role="radiogroup" aria-labelledby="l-track" aria-describedby="e-track">
+                  <span class="label" id="l-track">Tracks</span>
+                  <div class="track-cards">
+                    <label class="track-card">
+                      <input type="radio" name="track" value="student" data-field="track">
+                      <span class="track-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg></span>
+                      <span class="track-text">
+                        <span class="track-num">Track 1</span>
+                        <span class="track-title">Student &amp; research track</span>
+                        <span class="track-desc">Students, research scholars and faculty from any institution.</span>
+                      </span>
+                      <span class="track-check" aria-hidden="true"></span>
+                    </label>
+                    <label class="track-card">
+                      <input type="radio" name="track" value="startup" data-field="track">
+                      <span class="track-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></span>
+                      <span class="track-text">
+                        <span class="track-num">Track 2</span>
+                        <span class="track-title">Industry</span>
+                        <span class="track-desc">Startups and industry teams building products or services.</span>
+                      </span>
+                      <span class="track-check" aria-hidden="true"></span>
+                    </label>
+                  </div>
+                  <p class="error" id="e-track" data-error-for="track"></p>
+                </div>
+                <div class="field">
+                  <label for="f-team_name">Team Name</label>
+                  <input id="f-team_name" name="team_name" data-field="team_name" maxlength="80" autocomplete="off" aria-describedby="e-team_name">
+                  <p class="error" id="e-team_name" data-error-for="team_name"></p>
+                </div>
+                <div class="field">
+                  <label for="f-institution">Institution or Organisation</label>
+                  <input id="f-institution" name="institution" data-field="institution" maxlength="150" autocomplete="organization" aria-describedby="e-institution">
+                  <p class="error" id="e-institution" data-error-for="institution"></p>
+                </div>
+                <div class="field">
+                  <label for="f-city">City</label>
+                  <input id="f-city" name="city" data-field="city" maxlength="80" autocomplete="address-level2" aria-describedby="e-city">
+                  <p class="error" id="e-city" data-error-for="city"></p>
+                </div>
+              </div>
+              <div class="track-details" id="details-student" hidden>
+                <p class="track-details-title">Academic details</p>
+                <div class="field-grid">
+                  <div class="field full" role="radiogroup" aria-labelledby="l-academic_role" aria-describedby="e-academic_role">
+                    <span class="label" id="l-academic_role">The team lead is a</span>
+                    <div class="choices">
+                      <label class="choice"><input type="radio" name="academic_role" value="ug" data-field="academic_role"> UG student</label>
+                      <label class="choice"><input type="radio" name="academic_role" value="pg" data-field="academic_role"> PG student</label>
+                      <label class="choice"><input type="radio" name="academic_role" value="phd" data-field="academic_role"> PhD scholar</label>
+                      <label class="choice"><input type="radio" name="academic_role" value="faculty" data-field="academic_role"> Professor / faculty</label>
+                    </div>
+                    <p class="error" id="e-academic_role" data-error-for="academic_role"></p>
+                  </div>
+                  <div class="field">
+                    <label for="f-department">Department / course</label>
+                    <input id="f-department" name="department" data-field="department" maxlength="120" placeholder="e.g. B.E. Mechanical Engineering" autocomplete="off" aria-describedby="e-department">
+                    <p class="error" id="e-department" data-error-for="department"></p>
+                  </div>
+                  <div class="field" id="study-year-field">
+                    <label for="f-study_year">Year of study</label>
+                    <select id="f-study_year" name="study_year" data-field="study_year" aria-describedby="e-study_year">
+                      <option value="">Choose…</option>
+                      <option value="1">1st year</option>
+                      <option value="2">2nd year</option>
+                      <option value="3">3rd year</option>
+                      <option value="4">4th year</option>
+                      <option value="5">5th year or later</option>
+                    </select>
+                    <p class="error" id="e-study_year" data-error-for="study_year"></p>
+                  </div>
+                  <div class="field" id="faculty-designation-field" hidden>
+                    <label for="f-faculty_designation">Designation</label>
+                    <input id="f-faculty_designation" name="faculty_designation" data-field="faculty_designation" maxlength="80" placeholder="e.g. Assistant Professor" autocomplete="organization-title" aria-describedby="e-faculty_designation">
+                    <p class="error" id="e-faculty_designation" data-error-for="faculty_designation"></p>
+                  </div>
+                </div>
+              </div>
+              <div class="track-details" id="details-startup" hidden>
+                <p class="track-details-title">Professional details</p>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="f-designation">Designation</label>
+                    <input id="f-designation" name="designation" data-field="designation" maxlength="80" placeholder="e.g. Product Manager" autocomplete="organization-title" aria-describedby="e-designation">
+                    <p class="error" id="e-designation" data-error-for="designation"></p>
+                  </div>
+                  <div class="field">
+                    <label for="f-specialization">Area of specialization</label>
+                    <input id="f-specialization" name="specialization" data-field="specialization" maxlength="120" placeholder="e.g. Renewable energy, AgriTech" autocomplete="off" aria-describedby="e-specialization">
+                    <p class="error" id="e-specialization" data-error-for="specialization"></p>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Lead contact</legend>
+              <p class="hint">All updates and communication will be sent to the team lead.</p>
+              <div class="field-grid">
+                <div class="field full">
+                  <label for="f-lead_name">Full name</label>
+                  <input id="f-lead_name" name="lead_name" data-field="lead_name" maxlength="80" autocomplete="name" aria-describedby="e-lead_name">
+                  <p class="error" id="e-lead_name" data-error-for="lead_name"></p>
+                </div>
+                <div class="field">
+                  <label for="f-lead_email">Email</label>
+                  <input id="f-lead_email" name="lead_email" data-field="lead_email" type="email" maxlength="254" autocomplete="email" aria-describedby="e-lead_email">
+                  <p class="error" id="e-lead_email" data-error-for="lead_email"></p>
+                </div>
+                <div class="field">
+                  <label for="f-lead_phone">Mobile number</label>
+                  <input id="f-lead_phone" name="lead_phone" data-field="lead_phone" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="98765 43210" aria-describedby="e-lead_phone">
+                  <p class="error" id="e-lead_phone" data-error-for="lead_phone"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Team members</legend>
+              <p class="hint">Add the other people on your team, 1 to 4 besides the lead. Each person can be on only one team.</p>
+              <div class="members" id="members"></div>
+              <div class="members-foot">
+                <button type="button" class="btn btn-line btn-sm" id="add-member">+ Add member</button>
+                <p class="team-size" id="team-size" aria-live="polite"></p>
+              </div>
+              <p class="error" data-error-for="members"></p>
+
+              <h4 class="sub">Faculty mentor <span class="opt">optional</span></h4>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="f-mentor_name">Mentor’s name</label>
+                  <input id="f-mentor_name" name="mentor_name" data-field="mentor_name" maxlength="80" autocomplete="off" aria-describedby="e-mentor_name">
+                  <p class="error" id="e-mentor_name" data-error-for="mentor_name"></p>
+                </div>
+                <div class="field">
+                  <label for="f-mentor_email">Mentor’s email</label>
+                  <input id="f-mentor_email" name="mentor_email" data-field="mentor_email" type="email" maxlength="254" autocomplete="off" aria-describedby="e-mentor_email">
+                  <p class="error" id="e-mentor_email" data-error-for="mentor_email"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Your challenge</legend>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="f-category">Category</label>
+                  <select id="f-category" name="category" data-field="category" aria-describedby="e-category">
+                    <option value="">Choose a category…</option>
+                  </select>
+                  <p class="error" id="e-category" data-error-for="category"></p>
+                </div>
+                <div class="field">
+                  <label for="f-challenge">Challenge</label>
+                  <select id="f-challenge" name="challenge" data-field="challenge" aria-describedby="e-challenge" disabled>
+                    <option value="">Choose a category first</option>
+                  </select>
+                  <p class="error" id="e-challenge" data-error-for="challenge"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Your proposal</legend>
+              <div class="field full">
+                <label for="f-problem">The problem in your words <span class="limit">50–300 words</span></label>
+                <p class="hint" id="h-problem">Who is affected, how often, and what they do today.</p>
+                <textarea id="f-problem" name="problem" data-field="problem" rows="6" data-min-words="50" data-max-words="300" aria-describedby="h-problem c-problem e-problem"></textarea>
+                <p class="counter" id="c-problem" data-count-for="problem"></p>
+                <p class="error" id="e-problem" data-error-for="problem"></p>
+              </div>
+              <div class="field full">
+                <label for="f-solution">Your proposed solution <span class="limit">80–400 words</span></label>
+                <p class="hint" id="h-solution">What you will build and why it fits the Nilgiris.</p>
+                <textarea id="f-solution" name="solution" data-field="solution" rows="8" data-min-words="80" data-max-words="400" aria-describedby="h-solution c-solution e-solution"></textarea>
+                <p class="counter" id="c-solution" data-count-for="solution"></p>
+                <p class="error" id="e-solution" data-error-for="solution"></p>
+              </div>
+              <div class="field full">
+                <label for="f-risks">Limits and risks <span class="limit">up to 150 words</span></label>
+                <p class="hint" id="h-risks">What your solution will not do, and what could go wrong.</p>
+                <textarea id="f-risks" name="risks" data-field="risks" rows="4" data-min-words="1" data-max-words="150" aria-describedby="h-risks c-risks e-risks"></textarea>
+                <p class="counter" id="c-risks" data-count-for="risks"></p>
+                <p class="error" id="e-risks" data-error-for="risks"></p>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Stage and availability</legend>
+              <div class="field full" id="stage-field" role="radiogroup" aria-labelledby="l-stage" aria-describedby="e-stage">
+                <span class="label" id="l-stage">Current stage</span>
+                <div class="choices">
+                  <label class="choice"><input type="radio" name="stage" value="idea" data-field="stage"> Idea</label>
+                  <label class="choice"><input type="radio" name="stage" value="prototype" data-field="stage"> Prototype</label>
+                  <label class="choice"><input type="radio" name="stage" value="piloted" data-field="stage"> Piloted with users</label>
+                </div>
+                <p class="error" id="e-stage" data-error-for="stage"></p>
+              </div>
+              <div class="field full">
+                <label for="f-deck">Pitch deck</label>
+                <p class="hint" id="h-deck">PDF or PowerPoint (.pdf, .ppt, .pptx), up to 10 MB.</p>
+                <div class="file-drop" id="deck-drop">
+                  <input id="f-deck" name="deck" data-field="deck" type="file" accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" aria-describedby="h-deck e-deck">
+                  <span class="file-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+                  <span class="file-drop-text">
+                    <span class="file-drop-name" id="deck-name">Choose a file</span>
+                    <span class="file-drop-meta" id="deck-meta">or drag and drop it here</span>
+                  </span>
+                </div>
+                <p class="error" id="e-deck" data-error-for="deck"></p>
+              </div>
+              <div class="field full">
+                <label for="f-video">Video link <span class="opt">optional</span></label>
+                <p class="hint" id="h-video">A demo or pitch video on YouTube, Google Drive or similar.</p>
+                <input id="f-video" name="video" data-field="video" type="url" inputmode="url" maxlength="500" placeholder="https://" aria-describedby="h-video e-video">
+                <p class="error" id="e-video" data-error-for="video"></p>
+              </div>
+              <div class="field full" role="radiogroup" aria-labelledby="l-available" aria-describedby="e-available">
+                <span class="label" id="l-available">Can your team attend on 24–26 February 2027?</span>
+                <div class="choices">
+                  <label class="choice"><input type="radio" name="available" value="yes" data-field="available"> Yes</label>
+                  <label class="choice"><input type="radio" name="available" value="no" data-field="available"> No</label>
+                </div>
+                <p class="error" id="e-available" data-error-for="available"></p>
+              </div>
+            </fieldset>
+
+            <label class="travel-check">
+              <input type="checkbox" name="can_travel" data-field="can_travel">
+              <span><strong>Can you travel to the Nilgiris?</strong> Tick if your team can travel to the Nilgiris for the challenge.</span>
+            </label>
+            <label class="consent">
+              <input type="checkbox" name="consent" data-field="consent" aria-describedby="e-consent">
+              <span>I confirm that this information is accurate, and that our team will work respectfully with partner organisations and communities, including on consent and data.</span>
+            </label>
+            <p class="error" id="e-consent" data-error-for="consent"></p>
+
+            <div class="hp" aria-hidden="true">
+              <label for="f-website">Leave this field empty</label>
+              <input id="f-website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Submit application</button>
+              <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+
+          <div class="form-success" id="form-success" hidden>
+            <h3 tabindex="-1">Application received</h3>
+            <p>Your reference number is <strong id="success-ref"></strong>. Keep it for your records.</p>
+            <p>Shortlisted teams hear back by 5 January 2027. We will write to <span id="success-email"></span>.</p>
+          </div>
+        </div>
+
+        <template id="member-row">
+          <div class="member">
+            <p class="member-title"></p>
+            <div class="field">
+              <label>Name</label>
+              <input data-member="name" maxlength="80" autocomplete="off">
+              <p class="error"></p>
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input data-member="email" type="email" maxlength="254" autocomplete="off">
+              <p class="error"></p>
+            </div>
+            <button type="button" class="member-remove">Remove</button>
+            <div class="member-academic">
+              <div class="field">
+                <label>Academic role</label>
+                <select data-member="role">
+                  <option value="">Choose…</option>
+                  <option value="ug">UG student</option>
+                  <option value="pg">PG student</option>
+                  <option value="phd">PhD scholar</option>
+                  <option value="faculty">Professor / faculty</option>
+                </select>
+                <p class="error"></p>
+              </div>
+              <div class="field">
+                <label>Department / course</label>
+                <input data-member="department" maxlength="120" placeholder="e.g. B.Sc. Agriculture" autocomplete="off">
+                <p class="error"></p>
+              </div>
+              <div class="field member-year">
+                <label>Year of study</label>
+                <select data-member="study_year">
+                  <option value="">Choose…</option>
+                  <option value="1">1st year</option>
+                  <option value="2">2nd year</option>
+                  <option value="3">3rd year</option>
+                  <option value="4">4th year</option>
+                  <option value="5">5th year or later</option>
+                </select>
+                <p class="error"></p>
+              </div>
+              <div class="field member-designation" hidden>
+                <label>Designation</label>
+                <input data-member="designation" maxlength="80" placeholder="e.g. Assistant Professor" autocomplete="off">
+                <p class="error"></p>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
+  </main>
+
+  <script src="form.js"></script>
+</body>
+</html>
