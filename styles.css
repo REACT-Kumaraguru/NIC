@@ -465,7 +465,7 @@ button.btn:disabled { background: var(--line); color: var(--ink-2); border-color
 .retry-btn { margin-top: 14px; }
 .admin-stats { display: grid; gap: 12px; margin: 16px 0 24px; }
 .stats-row { display: grid; gap: 12px; }
-.stats-totals { grid-template-columns: repeat(3, 1fr); }
+.stats-totals { grid-template-columns: repeat(4, 1fr); }
 .stats-categories { grid-template-columns: repeat(5, 1fr); }
 .admin-stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
 .admin-stat b { display: block; font-family: var(--display); font-size: 1.8rem; line-height: 1.1; color: var(--navy); }
@@ -541,7 +541,7 @@ button.btn:disabled { background: var(--line); color: var(--ink-2); border-color
   .member-remove { margin-top: 0; justify-self: start; padding-top: 0; }
   .form-actions .btn { width: 100%; }
   .admin-card { padding: 22px 18px; }
-  .stats-categories { grid-template-columns: repeat(2, 1fr); }
+  .stats-categories, .stats-totals { grid-template-columns: repeat(2, 1fr); }
   .admin-who { display: none; }
   .brand img { height: 40px; }
   .brand-tag { display: none; }

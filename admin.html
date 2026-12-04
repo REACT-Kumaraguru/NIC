@@ -68,7 +68,7 @@
         <div class="admin-stats" id="stats"></div>
         <div class="admin-tools">
           <label class="sr" for="q">Search applications</label>
-          <input id="q" type="search" placeholder="Search team, institution, organisation, city, name, email or reference" autocomplete="off">
+          <input id="q" type="search" placeholder="Search team, institution, city, name, email, department, designation or reference" autocomplete="off">
           <label class="sr" for="filter-category">Category</label>
           <select id="filter-category"><option value="">All categories</option></select>
           <label class="sr" for="filter-track">Track</label>
@@ -76,6 +76,12 @@
             <option value="">Both tracks</option>
             <option value="student">Track 1 – Student &amp; research track</option>
             <option value="startup">Track 2 – Industry</option>
+          </select>
+          <label class="sr" for="filter-travel">Can travel to Nilgiris</label>
+          <select id="filter-travel">
+            <option value="">Travel: any</option>
+            <option value="yes">Can travel</option>
+            <option value="no">Cannot travel</option>
           </select>
         </div>
         <div class="selection-bar" id="selection-bar" hidden>
@@ -89,7 +95,7 @@
             <thead>
               <tr>
                 <th class="check-col"><input type="checkbox" id="select-all" aria-label="Select all shown applications"></th>
-                <th>Reference</th><th>Submitted</th><th>Team</th><th>Track</th><th>Challenge</th><th>Lead</th><th>Size</th>
+                <th>Reference</th><th>Submitted</th><th>Team</th><th>Track</th><th>Challenge</th><th>Lead</th><th>Size</th><th>Pitch deck</th><th>Travel</th>
               </tr>
             </thead>
             <tbody id="rows"></tbody>

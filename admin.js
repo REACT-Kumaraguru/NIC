@@ -230,6 +230,7 @@
     totals.appendChild(stat(apps.length, 'Applications'));
     totals.appendChild(stat(count(function (a) { return a.track === 'student'; }), TRACKS.student));
     totals.appendChild(stat(count(function (a) { return a.track === 'startup'; }), TRACKS.startup));
+    totals.appendChild(stat(count(function (a) { return a.can_travel === true; }), 'Can travel to Nilgiris'));
     var cats = el('div', 'stats-row stats-categories');
     Object.keys(categories).forEach(function (id) {
       cats.appendChild(stat(count(function (a) { return a.category === id; }), categories[id]));
@@ -239,12 +240,13 @@
   }
 
   function filters() {
-    return { q: $('q').value.trim(), category: $('filter-category').value, track: $('filter-track').value };
+    return { q: $('q').value.trim(), category: $('filter-category').value, track: $('filter-track').value, travel: $('filter-travel').value };
   }
 
   function haystack(a) {
-    return [a.ref, a.team_name, a.institution, a.city, a.lead_name, a.lead_email, a.lead_phone, a.mentor_name, a.mentor_email]
-      .concat(a.members.map(function (m) { return m.name + ' ' + m.email; }))
+    return [a.ref, a.team_name, a.institution, a.city, a.lead_name, a.lead_email, a.lead_phone, a.mentor_name, a.mentor_email,
+      a.department, a.faculty_designation, a.designation, a.specialization]
+      .concat(a.members.map(function (m) { return [m.name, m.email, m.department, m.designation].join(' '); }))
       .join(' ').toLowerCase();
   }
 
@@ -254,6 +256,7 @@
     return apps.filter(function (a) {
       if (f.category && a.category !== f.category) return false;
       if (f.track && a.track !== f.track) return false;
+      if (f.travel && (a.can_travel === true ? 'yes' : 'no') !== f.travel) return false;
       return !term || haystack(a).indexOf(term) !== -1;
     });
   }
@@ -385,13 +388,19 @@
       leadCell.appendChild(el('span', 'muted', a.lead_email));
       tr.appendChild(leadCell);
       tr.appendChild(el('td', null, String(a.team_size)));
+      var deckCell = el('td');
+      if (a.deck) deckCell.appendChild(link('/api/admin/applications/' + encodeURIComponent(a.ref) + '/deck', 'Download ' + a.deck.ext.toUpperCase()));
+      else if (a.link) deckCell.appendChild(link(a.link, 'Open link', true));
+      else deckCell.textContent = '—';
+      tr.appendChild(deckCell);
+      tr.appendChild(el('td', null, a.can_travel === undefined ? '—' : a.can_travel ? 'Yes' : 'No'));
       rows.appendChild(tr);
 
       if (openRef === a.ref) {
         tr.className += ' open';
         var dtr = el('tr', 'detail');
         var td = el('td');
-        td.colSpan = 8;
+        td.colSpan = 10;
         td.appendChild(detail(a));
         dtr.appendChild(td);
         rows.appendChild(dtr);
@@ -448,6 +457,7 @@
   $('q').addEventListener('input', renderApplications);
   $('filter-category').addEventListener('change', renderApplications);
   $('filter-track').addEventListener('change', renderApplications);
+  $('filter-travel').addEventListener('change', renderApplications);
 
   // Email
   function renderRecipients() {

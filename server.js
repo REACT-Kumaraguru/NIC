@@ -78,15 +78,21 @@ const q = {
   retryFailed: db.prepare("UPDATE email_messages SET status = 'pending', error = NULL WHERE campaign_id = ? AND status = 'failed'")
 };
 
-// First run: create the owner account from .env
-if (!auth.hasAdmins()) {
-  if (env.ADMIN_PASSWORD) {
-    const username = (env.ADMIN_USERNAME || 'admin').toLowerCase();
+// Owner account from .env (or the host's environment settings): ADMIN_USERNAME (default "admin") and ADMIN_PASSWORD.
+// Created if that username does not exist yet. With ADMIN_RESET=1 as well, its password is reset to ADMIN_PASSWORD
+// on every start, so remove ADMIN_RESET once you have signed in.
+if (env.ADMIN_PASSWORD) {
+  const username = (env.ADMIN_USERNAME || 'admin').toLowerCase();
+  const existing = auth.find(username);
+  if (!existing) {
     auth.create({ username, name: 'Administrator', email: (env.ADMIN_EMAIL || '').toLowerCase(), role: 'owner', password: env.ADMIN_PASSWORD });
-    console.log(`Created the first owner account "${username}" from ADMIN_PASSWORD in .env.`);
-  } else {
-    console.warn('No admin accounts yet. Set ADMIN_PASSWORD in .env and restart to create the first one.');
+    console.log(`Created the owner account "${username}" from ADMIN_PASSWORD.`);
+  } else if (env.ADMIN_RESET === '1') {
+    auth.setPassword(existing.id, env.ADMIN_PASSWORD);
+    console.log(`Reset the password of "${username}" from ADMIN_PASSWORD (ADMIN_RESET=1). Remove ADMIN_RESET now.`);
   }
+} else if (!auth.hasAdmins()) {
+  console.warn('No admin accounts yet. Set ADMIN_PASSWORD in .env and restart to create the first one.');
 }
 
 function allApplications() {
@@ -272,7 +278,7 @@ function profile(me) {
 
 // Admin: Excel export of the applications matching the admin page filters
 function exportXlsx(res, params) {
-  const filters = { q: (params.get('q') || '').trim(), category: params.get('category') || '', track: params.get('track') || '' };
+  const filters = { q: (params.get('q') || '').trim(), category: params.get('category') || '', track: params.get('track') || '', travel: params.get('travel') || '' };
   const apps = allApplications().filter(a => matches(a, filters));
   const columns = [
     { header: 'Reference', width: 16 }, { header: 'Submitted (IST)', width: 20 }, { header: 'Track', width: 18 },
