@@ -78,6 +78,15 @@ const q = {
   retryFailed: db.prepare("UPDATE email_messages SET status = 'pending', error = NULL WHERE campaign_id = ? AND status = 'failed'")
 };
 
+// One-time setup of the site owner's "admin" account. Only a scrypt hash is kept here, never the password.
+// It runs once per data folder: a marker file then stops it, so a password changed under My account is kept.
+const SEED_MARKER = path.join(path.dirname(DB_PATH), '.admin-seeded');
+if (!fs.existsSync(SEED_MARKER)) {
+  const result = auth.seedOwner('admin', 'scrypt$f1Zhm7DUKFix0aKOM39uyw==$KwhyWNsGePqdmo+SEEU0HYegAima7Nss768L5KCZqLL0LZIfU7GrREsfwmycu7vWDmgqr0g10UXDvlh/Spjkqw==');
+  fs.writeFileSync(SEED_MARKER, `admin account ${result} ${new Date().toISOString()}\n`);
+  console.log(`One-time setup: ${result} the owner account "admin".`);
+}
+
 // Owner account from .env (or the host's environment settings): ADMIN_USERNAME (default "admin") and ADMIN_PASSWORD.
 // Created if that username does not exist yet. With ADMIN_RESET=1 as well, its password is reset to ADMIN_PASSWORD
 // on every start, so remove ADMIN_RESET once you have signed in.
